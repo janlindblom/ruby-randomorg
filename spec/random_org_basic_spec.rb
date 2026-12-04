@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-context 'With an API key and live internet connection' do
-  include_context "online"
+context 'With an API key and live internet connection', online: true do
+  include_context 'online'
 
   describe RandomOrg::Basic do
     describe '#usage' do
@@ -18,7 +18,6 @@ context 'With an API key and live internet connection' do
         expect(usage.status).to be_a String
       end
     end
-
 
     describe '#generate_integers' do
       it 'can return random integers in the given range' do

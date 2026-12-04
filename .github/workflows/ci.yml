@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported Ruby first. Keep in sync with required_ruby_version
+        # in the gemspec and TargetRubyVersion in .rubocop.yml.
+        ruby-version: ['3.3', '3.4', '4.0']
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby ${{ matrix.ruby-version }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+          bundler-cache: true
+
+      - name: Lint with RuboCop
+        run: bundle exec rake rubocop
+
+      - name: Run the specs
+        run: bundle exec rake spec
+
+      - name: Build the documentation
+        run: bundle exec rake yard
+
+      - name: Build the gem
+        run: bundle exec rake build
+
+      - name: Upload test reports and coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-ruby-${{ matrix.ruby-version }}
+          path: |
+            test-reports/
+            coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The specs tagged `online: true` talk to the live random.org API. They are
+  # skipped everywhere else; here they run on pushes to the production branch
+  # when the RANDOM_ORG_API_KEY secret is configured for the repository.
+  online:
+    name: Live API specs
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Run the specs against the live random.org API
+        if: ${{ secrets.RANDOM_ORG_API_KEY != '' }}
+        env:
+          RANDOM_ORG_API_KEY: ${{ secrets.RANDOM_ORG_API_KEY }}
+        run: bundle exec rake spec
+
+      - name: Report a missing API key
+        if: ${{ secrets.RANDOM_ORG_API_KEY == '' }}
+        run: echo "::notice::RANDOM_ORG_API_KEY is not configured, live API specs skipped."
