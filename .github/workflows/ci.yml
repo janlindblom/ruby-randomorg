@@ -60,10 +60,14 @@ jobs:
   # The specs tagged `online: true` talk to the live random.org API. They are
   # skipped everywhere else; here they run on pushes to the production branch
   # when the RANDOM_ORG_API_KEY secret is configured for the repository.
+  # The `secrets` context is not available in `if` conditions, so the secret is
+  # mapped to a job-level environment variable that the steps test instead.
   online:
     name: Live API specs
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    env:
+      RANDOM_ORG_API_KEY: ${{ secrets.RANDOM_ORG_API_KEY }}
 
     steps:
       - name: Check out the repository
@@ -76,11 +80,9 @@ jobs:
           bundler-cache: true
 
       - name: Run the specs against the live random.org API
-        if: ${{ secrets.RANDOM_ORG_API_KEY != '' }}
-        env:
-          RANDOM_ORG_API_KEY: ${{ secrets.RANDOM_ORG_API_KEY }}
+        if: env.RANDOM_ORG_API_KEY != ''
         run: bundle exec rake spec
 
       - name: Report a missing API key
-        if: ${{ secrets.RANDOM_ORG_API_KEY == '' }}
+        if: env.RANDOM_ORG_API_KEY == ''
         run: echo "::notice::RANDOM_ORG_API_KEY is not configured, live API specs skipped."
