@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 lib = File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
 
@@ -18,38 +20,36 @@ s = Gem::Specification.new do |spec|
   spec.summary       = 'Ruby-RandomOrg leverages the random.org API for true ' \
                        'random.'
   spec.description = 'Ruby-RandomOrg helps you make sure that random number ' \
-                       'of yours really is, you know, random.'
-  spec.homepage      = 'https://bitbucket.org/janlindblom/ruby-randomorg'
+                     'of yours really is, you know, random.'
+  spec.homepage      = 'https://github.com/janlindblom/ruby-randomorg'
   spec.license       = 'MIT'
+  spec.required_ruby_version = '>= 3.3'
 
-  spec.files         = `git ls-files -z`.split("\x0").reject { |f|
-    f.match(%r{^(bin|test|spec|features|.vscode)/}) ||
-      f == '.travis.yml' ||
-      f == 'buildspec.yml' ||
-      f == 'bitbucket-pipelines.yml' ||
-      f == '.rubocop.yml' ||
-      f == '.rubocop_todo.yml' ||
-      f == '.editorconfig' ||
-      f == '.gitignore' ||
-      f == '.rspec'
+  spec.metadata = {
+    'homepage_uri' => spec.homepage,
+    'source_code_uri' => spec.homepage,
+    'bug_tracker_uri' => "#{spec.homepage}/issues"
   }
+
+  ignored_files = %w[.editorconfig .gitignore .rspec .rubocop.yml
+                     .rubocop_todo.yml]
+  spec.files = `git ls-files -z`.split("\x0").reject do |f|
+    f.match(%r{^(bin|test|spec|features|\.vscode|\.github)/}) ||
+      ignored_files.include?(f)
+  end
   spec.bindir        = 'exe'
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
 
-  spec.add_development_dependency 'bundler', '> 1.14'
-  spec.add_development_dependency 'dotenv', '~> 2'
-  spec.add_development_dependency 'pry', '~> 0.13'
-  spec.add_development_dependency 'rake', '~> 13'
-  spec.add_development_dependency 'rspec', '~> 3'
-  spec.add_development_dependency 'rspec_junit_formatter', '~> 0.4'
-  spec.add_development_dependency 'rubocop', '~> 0.91'
-  spec.add_development_dependency 'simplecov', '~> 0.19'
-  spec.add_development_dependency 'simplecov-rcov', '~> 0.2'
+  spec.add_development_dependency 'dotenv', '~> 3.2'
+  spec.add_development_dependency 'pry', '~> 0.16'
+  spec.add_development_dependency 'rake', '~> 13.4'
+  spec.add_development_dependency 'rspec', '~> 3.13'
+  spec.add_development_dependency 'rspec_junit_formatter', '~> 0.8'
+  spec.add_development_dependency 'rubocop', '~> 1.93'
+  spec.add_development_dependency 'simplecov', '~> 1.3'
+  spec.add_development_dependency 'solargraph', '~> 0.62'
   spec.add_development_dependency 'yard', '~> 0.9'
-  spec.add_development_dependency 'solargraph', '~> 0.39'
-  spec.add_development_dependency 'simplecov-small-badge', '~> 0.2'
-  spec.add_runtime_dependency 'rest-client', '~> 2'
   spec.add_runtime_dependency 'version', '~> 1'
 end
 
@@ -60,9 +60,6 @@ end
 
 RuboCop::RakeTask.new(:rubocop) do |task|
   task.patterns = ['lib/**/*.rb']
-  # only show the files with failures
-  # task.formatters = ['worst']
-  # don't abort rake on failure
   task.fail_on_error = true
 end
 
@@ -72,5 +69,10 @@ YARD::Rake::YardocTask.new do |t|
 end
 
 RSpec::Core::RakeTask.new(:spec)
+
+desc 'Generate a coverage badge from the latest coverage report'
+task :badge do
+  sh 'simplecov', 'badge', '--output', 'coverage/coverage_badge_total.svg'
+end
 
 task default: %i[build yard rubocop spec]

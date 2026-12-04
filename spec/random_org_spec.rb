@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-context 'With an API key and live internet connection' do
-  include_context "online"
+context 'With an API key and live internet connection', online: true do
+  include_context 'online'
 
   describe RandomOrg do
     describe '#random_number' do
@@ -55,7 +55,7 @@ context 'With an API key and live internet connection' do
 
         expect(rndbstr).to be_a String
         expect(rndbstr).to match(%r{^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)$})
-        expect(rndbstr.unpack('m*')[0].size).to eq(16)
+        expect(rndbstr.unpack1('m*').size).to eq(16)
       end
 
       it 'returns a base64 encoded string with a given number of random bytes if a numerical argument is passed' do
@@ -64,7 +64,7 @@ context 'With an API key and live internet connection' do
 
         expect(rndbstr).to be_a String
         expect(rndbstr).to match(%r{^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)$})
-        expect(rndbstr.unpack('m*')[0].size).to eq(size)
+        expect(rndbstr.unpack1('m*').size).to eq(size)
       end
     end
   end

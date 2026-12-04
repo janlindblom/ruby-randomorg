@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
+require 'json'
+require 'net/http'
 require 'random_org/wrong_api_key_error'
 require 'random_org/api_server_error'
-require 'rest-client'
 
 module RandomOrg
   # The API client responsible for making all the calls.
@@ -24,15 +25,15 @@ module RandomOrg
     # @param [Hash] req prebuilt request to perform
     # @return [Hash] parsed response
     def self.perform_request(req)
-      response = RestClient.post(@endpoint_uri, req.to_json,
-                                 content_type: 'application/json')
-      case response.code
+      response = Net::HTTP.post(URI(@endpoint_uri), req.to_json,
+                                'Content-Type' => 'application/json')
+      case response.code.to_i
       when 400
         wrong_api_key_error
       when 500
         api_server_error
       end
-      response.code == 200 ? JSON.parse(response.body) : nil
+      response.code.to_i == 200 ? JSON.parse(response.body) : nil
     end
 
     @endpoint_uri = 'https://api.random.org/json-rpc/2/invoke'
