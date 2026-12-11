@@ -2,102 +2,67 @@ inherit_from: .rubocop_todo.yml
 
 AllCops:
   NewCops: enable
+  TargetRubyVersion: 3.3
+  # Pin the parser engine so results do not depend on which prism version
+  # Bundler resolves for each Ruby version in the CI matrix.
+  ParserEngine: parser_whitequark
 
-Layout/BeginEndAlignment: # (new in 0.91)
-  Enabled: true
-Layout/EmptyLinesAroundAttributeAccessor: # (new in 0.83)
-  Enabled: true
-Layout/SpaceAroundMethodCallOperator: # (new in 0.82)
-  Enabled: true
-Lint/BinaryOperatorWithIdenticalOperands: # (new in 0.89)
-  Enabled: true
-Lint/ConstantDefinitionInBlock: # (new in 0.91)
-  Enabled: true
-Lint/DeprecatedOpenSSLConstant: # (new in 0.84)
-  Enabled: true
-Lint/DuplicateElsifCondition: # (new in 0.88)
-  Enabled: true
-Lint/DuplicateRequire: # (new in 0.90)
-  Enabled: true
-Lint/DuplicateRescueException: # (new in 0.89)
-  Enabled: true
-Lint/EmptyConditionalBody: # (new in 0.89)
-  Enabled: true
-Lint/EmptyFile: # (new in 0.90)
-  Enabled: true
-Lint/FloatComparison: # (new in 0.89)
-  Enabled: true
-Lint/IdentityComparison: # (new in 0.91)
-  Enabled: true
-Lint/MissingSuper: # (new in 0.89)
-  Enabled: true
-Lint/MixedRegexpCaptureTypes: # (new in 0.85)
-  Enabled: true
-Lint/OutOfRangeRegexpRef: # (new in 0.89)
-  Enabled: true
-Lint/RaiseException: # (new in 0.81)
-  Enabled: true
-Lint/SelfAssignment: # (new in 0.89)
-  Enabled: true
-Lint/StructNewOverride: # (new in 0.81)
-  Enabled: true
-Lint/TopLevelReturnWithArgument: # (new in 0.89)
-  Enabled: true
-Lint/TrailingCommaInAttributeDeclaration: # (new in 0.90)
-  Enabled: true
-Lint/UnreachableLoop: # (new in 0.89)
-  Enabled: true
-Lint/UselessMethodDefinition: # (new in 0.90)
-  Enabled: true
-Lint/UselessTimes: # (new in 0.91)
-  Enabled: true
-Style/AccessorGrouping: # (new in 0.87)
-  Enabled: true
-Style/ArrayCoercion: # (new in 0.88)
-  Enabled: true
-Style/BisectedAttrAccessor: # (new in 0.87)
-  Enabled: true
-Style/CaseLikeIf: # (new in 0.88)
-  Enabled: true
-Style/CombinableLoops: # (new in 0.90)
-  Enabled: true
-Style/ExplicitBlockArgument: # (new in 0.89)
-  Enabled: true
-Style/ExponentialNotation: # (new in 0.82)
-  Enabled: true
-Style/GlobalStdStream: # (new in 0.89)
-  Enabled: true
-Style/HashAsLastArrayItem: # (new in 0.88)
-  Enabled: true
-Style/HashEachMethods: # (new in 0.80)
-  Enabled: true
-Style/HashLikeCase: # (new in 0.88)
-  Enabled: true
-Style/HashTransformKeys: # (new in 0.80)
-  Enabled: true
-Style/HashTransformValues: # (new in 0.80)
-  Enabled: true
-Style/KeywordParametersOrder: # (new in 0.90)
-  Enabled: true
-Style/OptionalBooleanParameter: # (new in 0.89)
-  Enabled: true
-Style/RedundantAssignment: # (new in 0.87)
-  Enabled: true
-Style/RedundantFetchBlock: # (new in 0.86)
-  Enabled: true
-Style/RedundantFileExtensionInRequire: # (new in 0.88)
-  Enabled: true
-Style/RedundantRegexpCharacterClass: # (new in 0.85)
-  Enabled: true
-Style/RedundantRegexpEscape: # (new in 0.85)
-  Enabled: true
-Style/RedundantSelfAssignment: # (new in 0.90)
-  Enabled: true
-Style/SingleArgumentDig: # (new in 0.89)
-  Enabled: true
-Style/SlicingWithRange: # (new in 0.83)
-  Enabled: true
-Style/SoleNestedConditional: # (new in 0.89)
-  Enabled: true
-Style/StringConcatenation: # (new in 0.89)
-  Enabled: true
+# RSpec's `describe`/`context` blocks are long by design, and the Rakefile and
+# the generated gemspec each hold one long specification block.
+Metrics/BlockLength:
+  Exclude:
+    - 'spec/**/*'
+    - 'Rakefile'
+    - '**/*.gemspec'
+
+# randomorg.gemspec is written by Gem::Specification#to_ruby: the `version:*`
+# rake tasks rewrite it from the specification built in the Rakefile. Its
+# formatting therefore follows RubyGems, not this project's style.
+#
+# Gemspec/RequireMFA is excluded for the same reason (the file is generated),
+# but it is also a policy decision: requiring MFA for gem pushes is up to the
+# gem owner. Add `rubygems_mfa_required` to the metadata in the Rakefile to
+# enable it.
+Gemspec/AddRuntimeDependency:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Gemspec/DeprecatedAttributeAssignment:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Gemspec/RequireMFA:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Layout/EmptyLineAfterMagicComment:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Layout/LineLength:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Style/Encoding:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Style/FrozenStringLiteralComment:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Style/IfUnlessModifier:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Style/PercentLiteralDelimiters:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Style/RedundantPercentQ:
+  Exclude:
+    - 'randomorg.gemspec'
+
+Style/StringLiterals:
+  Exclude:
+    - 'randomorg.gemspec'

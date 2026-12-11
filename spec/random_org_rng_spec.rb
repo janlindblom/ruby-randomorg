@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-context 'With an API key and live internet connection' do
-  include_context "online"
+context 'With an API key and live internet connection', online: true do
+  include_context 'online'
 
   describe RandomOrg::Rng do
     describe '#rand' do
@@ -58,7 +58,7 @@ context 'With an API key and live internet connection' do
       end
 
       it 'throws an error if arguments are of the wrong type' do
-        expect{@rng.rand("String")}.to raise_error(RandomOrg::ArgumentError)
+        expect { @rng.rand('String') }.to raise_error(RandomOrg::ArgumentError)
       end
     end
   end
